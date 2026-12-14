@@ -3,6 +3,7 @@
 ^\.Rhistory$
 ^\.RData$
 ^\.vscode$
+^LICENSE$
 ^README\.md$
 ^CLAUDE\.md$
 ^CODE_IMPROVEMENTS\.md$

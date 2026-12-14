@@ -13,7 +13,7 @@ Description: Provides tools for estimation and inference in high-dimensional
     and Wu (2021) <doi:10.1093/biomet/asaa051> and the methods of Chang,
     Shi and Zhang (2023) <doi:10.1080/07350015.2022.2071903> for selecting
     valid moment conditions and constructing confidence intervals.
-License: GPL (>= 3)
+License: GPL-3
 Authors@R: c(person("Jinyuan", "Chang", role = "aut",
     email = "changjinyuan@swufe.edu.cn"),
     person("Chen", "Lin", role = c("aut", "cre"), email = "lchen@swufe.edu.cn"),

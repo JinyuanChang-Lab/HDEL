@@ -35,6 +35,14 @@ likelihood and Markov chain Monte Carlo sampling.
 Methodology}, \strong{87}, 1127--1149.
 \doi{10.1093/jrsssb/qkaf009}.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/JinyuanChang-Lab/HDEL}
+  \item Report bugs at \url{https://github.com/JinyuanChang-Lab/HDEL/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Chen Lin \email{lchen@swufe.edu.cn}
 
