@@ -3,6 +3,7 @@
 ^\.Rhistory$
 ^\.RData$
 ^\.vscode$
+^README\.md$
 ^CLAUDE\.md$
 ^CODE_IMPROVEMENTS\.md$
 ^PACKAGE_IMPROVEMENT_PLAN\.md$

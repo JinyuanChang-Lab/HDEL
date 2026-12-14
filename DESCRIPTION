@@ -41,4 +41,6 @@ Collate: 'HDEL-package.R' 'generic.R' 'moments.R' 'prior.R' 'control.R'
         'RcppExports.R'
 Encoding: UTF-8
 NeedsCompilation: yes
-Packaged: 2026-12-07 00:00:00 UTC; build
+URL: https://github.com/JinyuanChang-Lab/HDEL
+BugReports: https://github.com/JinyuanChang-Lab/HDEL/issues
+Repository: CRAN
