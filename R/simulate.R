@@ -83,8 +83,11 @@
 #'   caller's RNG state.
 #' @return An HDELExampleData list with data, truth, a ready-to-use Moment
 #'   object, dimensions, and design metadata.
-#' @references Chang, J., Chen, S. X., Tang, C. Y., and Wu, T. T. (2021).
-#' High-dimensional empirical likelihood inference. Biometrika 108, 127-147.
+#' @references
+#' Chang, J., Chen, S. X., Tang, C. Y., & Wu, T. T. (2021).
+#' High-dimensional empirical likelihood inference.
+#' \emph{Biometrika}, \strong{108}, 127--147.
+#' \doi{10.1093/biomet/asaa051}.
 #' @md
 #' @export
 simulate_hdel_linear <- function(n = 50L, p = 100L, error_sd = 1,
@@ -150,8 +153,7 @@ simulate_hdel_linear <- function(n = 50L, p = 100L, error_sd = 1,
 #'   caller's RNG state.
 #' @return An HDELExampleData list with data, truth, a ready-to-use Moment
 #'   object, dimensions, and design metadata.
-#' @references Chang, J., Chen, S. X., Tang, C. Y., and Wu, T. T. (2021).
-#' High-dimensional empirical likelihood inference. Biometrika 108, 127-147.
+#' @inherit simulate_hdel_linear references
 #' @md
 #' @export
 simulate_hdel_overid <- function(n = 50L, p = 100L, a = 1, rho = 0.3,
@@ -220,8 +222,7 @@ simulate_hdel_overid <- function(n = 50L, p = 100L, a = 1, rho = 0.3,
 #'   caller's RNG state.
 #' @return An HDELExampleData list with subject-level data, truth, a
 #'   ready-to-use Moment object, dimensions, and design metadata.
-#' @references Chang, J., Chen, S. X., Tang, C. Y., and Wu, T. T. (2021).
-#' High-dimensional empirical likelihood inference. Biometrika 108, 127-147.
+#' @inherit simulate_hdel_linear references
 #' @md
 #' @export
 simulate_hdel_repeated <- function(n = 50L, p = 100L, seed = NULL) {

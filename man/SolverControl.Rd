@@ -101,8 +101,8 @@ with one row per parameter in model order. Endpoints are included; use
 as an alternative and cannot be combined with the interval.
 MAMIS parameterizes
 \eqn{T_{df}(\mu,\Sigma)} by its covariance, so
-\code{degrees_of_freedom} must exceed two; the paper's value
-\code{degrees_of_freedom = 3} remains the default.
+\code{degrees_of_freedom} must exceed two. The default of three
+follows Chang, Tang and Zhu (2025).
 \code{mamis_stage_minimum_ess_fraction} and
 \code{mamis_degeneracy_patience} define persistent stagewise weight
 degeneracy. The default \code{mamis_degeneracy_action = "warn"} records and
@@ -224,4 +224,11 @@ sampling_control <- SolverControl(sampling = list(
   mamis_degeneracy_patience = 3L
 ))
 serial_control <- SolverControl(parallel = list(workers = 1L))
+}
+\references{
+Chang, J., Tang, C. Y., & Zhu, Y. (2025). Bayesian penalized empirical
+likelihood and Markov chain Monte Carlo sampling.
+\emph{Journal of the Royal Statistical Society Series B: Statistical
+Methodology}, \strong{87}, 1127--1149.
+\doi{10.1093/jrsssb/qkaf009}.
 }

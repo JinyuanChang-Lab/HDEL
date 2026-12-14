@@ -42,12 +42,15 @@ multi-chain starts; `"user"` preserves supplied starts exactly.}
 An `ELresultMHChains` object.
 }
 \description{
+The Metropolis-Hastings sampler for Bayesian penalized empirical
+likelihood follows Algorithm 1 of Chang, Tang and Zhu (2025).
+}
+\details{
 Runs several seeded copies of an MH `ELproblem` and returns one S4
 collection. Successful chains are retained if another chain raises an
 R-level error. Numerical computation quality remains separate from
 multi-chain R-hat and ESS diagnostics.
-}
-\details{
+
 Use [SolverControl()] to set a worker limit for eligible
   independent chains. Starting values and seeds are assigned in the calling
   session, and the transitions within each chain remain sequential.
@@ -69,4 +72,11 @@ chains <- mh_chains(
   ))
 )
 sampling_diagnostics(chains, minimum_ess = 1)
+}
+\references{
+Chang, J., Tang, C. Y., & Zhu, Y. (2025). Bayesian penalized empirical
+likelihood and Markov chain Monte Carlo sampling.
+\emph{Journal of the Royal Statistical Society Series B: Statistical
+Methodology}, \strong{87}, 1127--1149.
+\doi{10.1093/jrsssb/qkaf009}.
 }

@@ -434,6 +434,9 @@ setMethod("proposal_history", "ELresultMH", function(object, ...) {
 
 #' Run independent MH chains
 #'
+#' The Metropolis-Hastings sampler for Bayesian penalized empirical
+#' likelihood follows Algorithm 1 of Chang, Tang and Zhu (2025).
+#'
 #' Runs several seeded copies of an MH `ELproblem` and returns one S4
 #' collection. Successful chains are retained if another chain raises an
 #' R-level error. Numerical computation quality remains separate from
@@ -458,6 +461,12 @@ setMethod("proposal_history", "ELresultMH", function(object, ...) {
 #' @param start_control Optional named overrides for start preparation.
 #' @param verbose Whether to forward backend progress messages.
 #' @return An `ELresultMHChains` object.
+#' @references
+#' Chang, J., Tang, C. Y., & Zhu, Y. (2025). Bayesian penalized empirical
+#' likelihood and Markov chain Monte Carlo sampling.
+#' \emph{Journal of the Royal Statistical Society Series B: Statistical
+#' Methodology}, \strong{87}, 1127--1149.
+#' \doi{10.1093/jrsssb/qkaf009}.
 #' @examples
 #' n <- 20L
 #' r <- 10L
@@ -552,6 +561,9 @@ mh_chains <- function(object, chains = 4L, initial_values = NULL,
 
 #' Run independent MAMIS computations
 #'
+#' The adaptive importance sampler for Bayesian penalized empirical
+#' likelihood follows Algorithm 2 of Chang, Tang and Zhu (2025).
+#'
 #' Runs several seeded copies of a MAMIS `ELproblem` under one control
 #' contract. Successful fits are retained if another run raises an R-level
 #' error. The returned collection supports cross-run estimate dispersion and
@@ -575,6 +587,7 @@ mh_chains <- function(object, chains = 4L, initial_values = NULL,
 #' @param start_control Optional named overrides for start preparation.
 #' @param verbose Whether to forward backend progress messages.
 #' @return An `ELresultMAMISRuns` object.
+#' @inherit mh_chains references
 #' @examples
 #' \dontrun{
 #' n <- 20L

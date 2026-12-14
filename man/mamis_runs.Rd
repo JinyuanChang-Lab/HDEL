@@ -41,13 +41,16 @@ multi-run starts; `"user"` preserves supplied starts exactly.}
 An `ELresultMAMISRuns` object.
 }
 \description{
+The adaptive importance sampler for Bayesian penalized empirical
+likelihood follows Algorithm 2 of Chang, Tang and Zhu (2025).
+}
+\details{
 Runs several seeded copies of a MAMIS `ELproblem` under one control
 contract. Successful fits are retained if another run raises an R-level
 error. The returned collection supports cross-run estimate dispersion and
 importance-weight stability diagnostics without changing the single-run
 [psolve()] backend.
-}
-\details{
+
 Use [SolverControl()] to set a worker limit for eligible
   independent runs. The adaptive batches within each MAMIS run remain
   sequential. `diagnostics(result)$parallel` records how the runs were executed.
@@ -67,4 +70,11 @@ problem <- ELproblem(
 fits <- mamis_runs(problem, runs = 3L)
 sampling_diagnostics(fits)
 }
+}
+\references{
+Chang, J., Tang, C. Y., & Zhu, Y. (2025). Bayesian penalized empirical
+likelihood and Markov chain Monte Carlo sampling.
+\emph{Journal of the Royal Statistical Society Series B: Statistical
+Methodology}, \strong{87}, 1127--1149.
+\doi{10.1093/jrsssb/qkaf009}.
 }

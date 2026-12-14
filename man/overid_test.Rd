@@ -69,3 +69,9 @@ For recent fits the test uses the fitted multiplier tuning,
   Draw order, quantiles, and the test statistic are unchanged.
   \code{diagnostics(result)$reference_parallel} records the execution.
 }
+\references{
+Chang, J., Chen, S. X., Tang, C. Y., & Wu, T. T. (2021).
+High-dimensional empirical likelihood inference.
+\emph{Biometrika}, \strong{108}, 127--147.
+\doi{10.1093/biomet/asaa051}.
+}

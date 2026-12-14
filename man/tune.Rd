@@ -82,5 +82,12 @@ An `ELTuningResult` object.
 Fits a user-specified tuning grid and selects a candidate by a
 high-dimensional empirical-likelihood information criterion. This is
 deliberately separate from [psolve()], which performs one fit at fixed
-tuning values.
+tuning values. For a known-valid subset of moments, the BIC follows
+equation (6.2) of Chang, Shi and Zhang (2023).
+}
+\references{
+Chang, J., Shi, Z., & Zhang, J. (2023). Culling the herd of moments with
+penalized empirical likelihood. \emph{Journal of Business & Economic
+Statistics}, \strong{41}, 791--805.
+\doi{10.1080/07350015.2022.2071903}.
 }

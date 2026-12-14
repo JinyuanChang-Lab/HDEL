@@ -29,6 +29,8 @@ The first p moments are \eqn{X-\theta}; the extra moment is
 generate the paper's misspecified alternatives.
 }
 \references{
-Chang, J., Chen, S. X., Tang, C. Y., and Wu, T. T. (2021).
-High-dimensional empirical likelihood inference. Biometrika 108, 127-147.
+Chang, J., Chen, S. X., Tang, C. Y., & Wu, T. T. (2021).
+High-dimensional empirical likelihood inference.
+\emph{Biometrika}, \strong{108}, 127--147.
+\doi{10.1093/biomet/asaa051}.
 }

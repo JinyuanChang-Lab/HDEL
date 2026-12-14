@@ -84,7 +84,8 @@ the endpoints. Use \code{diagnostics()} to inspect an incomplete calculation.
 The transformed profile center is computed using the shared profiled
 proximal-gradient backend, with no outer penalty and an unpenalized
 transformed multiplier. This follows the projected re-estimation step in
-Section 5 of Chang, Shi and Zhang (2023). The projected target Jacobian and
+Section 5 of Chang, Shi and Zhang (2023), with intervals based on
+Theorem 5.1. The projected target Jacobian and
 raw second moment are evaluated at the refitted center, holding the
 transformation and nuisance coordinates fixed. \code{summary()} reports the
 refitted center; \code{diagnostics()} retains the initial estimate and the
@@ -130,7 +131,8 @@ if (fit_status(ci) == "completed") confint(ci)
 
 }
 \references{
-Chang, J., Shi, Z., and Zhang, J. (2023). Culling the Herd of Moments with
-Penalized Empirical Likelihood. \emph{Journal of Business & Economic
-Statistics}, 41(3), 791--805. Section 5 and Theorem 5.1.
+Chang, J., Shi, Z., & Zhang, J. (2023). Culling the herd of moments with
+penalized empirical likelihood. \emph{Journal of Business & Economic
+Statistics}, \strong{41}, 791--805.
+\doi{10.1080/07350015.2022.2071903}.
 }

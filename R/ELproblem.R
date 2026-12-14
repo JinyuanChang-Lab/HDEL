@@ -233,9 +233,10 @@ setClassUnion("ELMisspecificationORNULL", c("ELMisspecification", "NULL"))
 #' @aliases problem_multiplier_penalty,ELproblem-method
 #' @aliases problem_multiplier_penalty<-,ELproblem-method
 #' @references
-#' Chang, J., Tang, C. Y., and Wu, T. T. (2018). A new scope of penalized
+#' Chang, J., Tang, C. Y., & Wu, T. T. (2018). A new scope of penalized
 #' empirical likelihood with high-dimensional estimating equations.
-#' *The Annals of Statistics*, 46(6B), 3185-3216.
+#' \emph{The Annals of Statistics}, \strong{46}, 3185--3216.
+#' \doi{10.1214/17-AOS1655}.
 #' @examples
 #' \dontrun{
 #' x <- rnorm(200)

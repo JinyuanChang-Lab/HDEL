@@ -19,6 +19,7 @@
 #' @param allow_legacy_fit Whether a converged legacy `OPTIM` fit without a
 #'   full outer-stationarity diagnostic may be used.
 #' @return A named control list.
+#' @inherit overid_test references
 #' @md
 #' @export
 overid_control <- function(simulations = 2000L,

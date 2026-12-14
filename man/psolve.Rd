@@ -85,6 +85,9 @@ An S4 result whose subclass corresponds to the selected backend.
 \code{\link[=tune]{tune()}} when several user-specified tuning candidates must be compared.
 Optimization and sampling routes share the same empirical-likelihood
 profile and interior-point multiplier solver.
+The penalized criterion follows Chang, Tang and Wu (2018). For a
+known-valid subset of moments, the estimator follows Chang, Shi and
+Zhang (2023). The MH and MAMIS samplers follow Chang, Tang and Zhu (2025).
 The fitted configuration, including any tuning overrides, is available in
 \code{diagnostics(fit)$fit_configuration}. Retain the original \code{Moment} object
 and parameter order when supplying a problem for downstream inference.
@@ -105,4 +108,21 @@ The HMAMIS coefficient vector is the sparse Equation (4) estimate. Use
 \code{coef(fit, type = "ordinary")} for the ordinary weighted mean. Use
 \code{\link[=parameter_draws]{parameter_draws()}} and \code{\link[=importance_weights]{importance_weights()}} for post-fit calculations;
 \code{importance_weights(fit, type = "eq4")} selects the Equation (4) weights.
+}
+\references{
+Chang, J., Tang, C. Y., & Wu, T. T. (2018). A new scope of penalized
+empirical likelihood with high-dimensional estimating equations.
+\emph{The Annals of Statistics}, \strong{46}, 3185--3216.
+\doi{10.1214/17-AOS1655}.
+
+Chang, J., Shi, Z., & Zhang, J. (2023). Culling the herd of moments with
+penalized empirical likelihood. \emph{Journal of Business & Economic
+Statistics}, \strong{41}, 791--805.
+\doi{10.1080/07350015.2022.2071903}.
+
+Chang, J., Tang, C. Y., & Zhu, Y. (2025). Bayesian penalized empirical
+likelihood and Markov chain Monte Carlo sampling.
+\emph{Journal of the Royal Statistical Society Series B: Statistical
+Methodology}, \strong{87}, 1127--1149.
+\doi{10.1093/jrsssb/qkaf009}.
 }

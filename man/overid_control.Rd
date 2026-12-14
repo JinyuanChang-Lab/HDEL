@@ -48,3 +48,9 @@ The test uses marginal empirical likelihood ratios and a Gaussian reference
 distribution constructed from the covariance estimator in Chang et al.
 (2021). These controls affect numerical computation only.
 }
+\references{
+Chang, J., Chen, S. X., Tang, C. Y., & Wu, T. T. (2021).
+High-dimensional empirical likelihood inference.
+\emph{Biometrika}, \strong{108}, 127--147.
+\doi{10.1093/biomet/asaa051}.
+}

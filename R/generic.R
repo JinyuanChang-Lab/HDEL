@@ -5,6 +5,9 @@
 #' [tune()] when several user-specified tuning candidates must be compared.
 #' Optimization and sampling routes share the same empirical-likelihood
 #' profile and interior-point multiplier solver.
+#' The penalized criterion follows Chang, Tang and Wu (2018). For a
+#' known-valid subset of moments, the estimator follows Chang, Shi and
+#' Zhang (2023). The MH and MAMIS samplers follow Chang, Tang and Zhu (2025).
 #' The fitted configuration, including any tuning overrides, is available in
 #' `diagnostics(fit)$fit_configuration`. Retain the original `Moment` object
 #' and parameter order when supplying a problem for downstream inference.
@@ -57,6 +60,22 @@
 #' @param ... Reserved for extensions. The ELproblem method rejects extra arguments.
 #' @return An S4 result whose subclass corresponds to the selected backend.
 #' @aliases psolve,ELproblem-method
+#' @references
+#' Chang, J., Tang, C. Y., & Wu, T. T. (2018). A new scope of penalized
+#' empirical likelihood with high-dimensional estimating equations.
+#' \emph{The Annals of Statistics}, \strong{46}, 3185--3216.
+#' \doi{10.1214/17-AOS1655}.
+#'
+#' Chang, J., Shi, Z., & Zhang, J. (2023). Culling the herd of moments with
+#' penalized empirical likelihood. \emph{Journal of Business & Economic
+#' Statistics}, \strong{41}, 791--805.
+#' \doi{10.1080/07350015.2022.2071903}.
+#'
+#' Chang, J., Tang, C. Y., & Zhu, Y. (2025). Bayesian penalized empirical
+#' likelihood and Markov chain Monte Carlo sampling.
+#' \emph{Journal of the Royal Statistical Society Series B: Statistical
+#' Methodology}, \strong{87}, 1127--1149.
+#' \doi{10.1093/jrsssb/qkaf009}.
 #' @md
 #' @export
 setGeneric("psolve", function(object, theta0 = NULL, method = NULL,
@@ -76,7 +95,8 @@ setGeneric("psolve", function(object, theta0 = NULL, method = NULL,
 #' Fits a user-specified tuning grid and selects a candidate by a
 #' high-dimensional empirical-likelihood information criterion. This is
 #' deliberately separate from [psolve()], which performs one fit at fixed
-#' tuning values.
+#' tuning values. For a known-valid subset of moments, the BIC follows
+#' equation (6.2) of Chang, Shi and Zhang (2023).
 #'
 #' @param object An empirical-likelihood problem.
 #' @param grid An \code{ELTuningGrid} from \code{\link{TuningGrid}}. For PG
@@ -85,6 +105,7 @@ setGeneric("psolve", function(object, theta0 = NULL, method = NULL,
 #' @param ... Optional `penalty` or `multiplier_penalty` for one-stage fits.
 #'   The two-stage unknown-validity method accepts no extra arguments.
 #' @return An `ELTuningResult` object.
+#' @inherit infer references
 #' @export
 setGeneric("tune", function(object, grid, ...) standardGeneric("tune"))
 
@@ -289,7 +310,8 @@ setGeneric("proposal_history", function(object, ...) {
 #' The transformed profile center is computed using the shared profiled
 #' proximal-gradient backend, with no outer penalty and an unpenalized
 #' transformed multiplier. This follows the projected re-estimation step in
-#' Section 5 of Chang, Shi and Zhang (2023). The projected target Jacobian and
+#' Section 5 of Chang, Shi and Zhang (2023), with intervals based on
+#' Theorem 5.1. The projected target Jacobian and
 #' raw second moment are evaluated at the refitted center, holding the
 #' transformation and nuisance coordinates fixed. \code{summary()} reports the
 #' refitted center; \code{diagnostics()} retains the initial estimate and the
@@ -333,9 +355,10 @@ setGeneric("proposal_history", function(object, ...) {
 #' if (fit_status(ci) == "completed") confint(ci)
 #'
 #' @references
-#' Chang, J., Shi, Z., and Zhang, J. (2023). Culling the Herd of Moments with
-#' Penalized Empirical Likelihood. \emph{Journal of Business & Economic
-#' Statistics}, 41(3), 791--805. Section 5 and Theorem 5.1.
+#' Chang, J., Shi, Z., & Zhang, J. (2023). Culling the herd of moments with
+#' penalized empirical likelihood. \emph{Journal of Business & Economic
+#' Statistics}, \strong{41}, 791--805.
+#' \doi{10.1080/07350015.2022.2071903}.
 #' @export
 setGeneric("infer", function(object, problem, ...) { standardGeneric("infer") })
 
@@ -353,6 +376,11 @@ setGeneric("infer", function(object, problem, ...) { standardGeneric("infer") })
 #' @param control A list returned by `overid_control()`.
 #' @param seed Optional integer seed. The caller's RNG state is restored.
 #' @return An `ELoverid` object.
+#' @references
+#' Chang, J., Chen, S. X., Tang, C. Y., & Wu, T. T. (2021).
+#' High-dimensional empirical likelihood inference.
+#' \emph{Biometrika}, \strong{108}, 127--147.
+#' \doi{10.1093/biomet/asaa051}.
 #' @md
 #' @export
 setGeneric(

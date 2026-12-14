@@ -76,8 +76,8 @@
 #' as an alternative and cannot be combined with the interval.
 #' MAMIS parameterizes
 #' \eqn{T_{df}(\mu,\Sigma)} by its covariance, so
-#' \code{degrees_of_freedom} must exceed two; the paper's value
-#' \code{degrees_of_freedom = 3} remains the default.
+#' \code{degrees_of_freedom} must exceed two. The default of three
+#' follows Chang, Tang and Zhu (2025).
 #' \code{mamis_stage_minimum_ess_fraction} and
 #' \code{mamis_degeneracy_patience} define persistent stagewise weight
 #' degeneracy. The default \code{mamis_degeneracy_action = "warn"} records and
@@ -184,6 +184,7 @@
 #' draws, row order and test rules do not change. See
 #' \code{diagnostics(result)$reference_parallel}.
 #'
+#' @inherit mh_chains references
 #' @examples
 #' control <- SolverControl()
 #' accurate <- SolverControl(

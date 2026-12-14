@@ -21,9 +21,9 @@
 #' Lagrange multipliers. Its low-dimensional theta profile requires at least
 #' `length(theta0)` known-valid moments. When `penalize_theta = TRUE`, the
 #' sparse high-dimensional profile permits fewer known-valid moments than
-#' structural parameters, as in Section 4 of the paper. `tune()` uses the
-#' paper's empirical-likelihood-ratio
-#' BIC for this one-stage profile. It can use an absolute custom grid or the
+#' structural parameters, as in Section 4 of Chang, Shi and Zhang (2023).
+#' For this one-stage profile, `tune()` uses the empirical-likelihood-ratio
+#' BIC in their equation (6.2). It can use an absolute custom grid or the
 #' package's documented B-rule SCAD candidate grid. For unknown validity,
 #' `tune()` applies the A or B two-stage grids. Tuning remains an operation
 #' separate from a fixed fit.
@@ -52,6 +52,7 @@
 #' @param pi,nu,tau Compatibility aliases for `xi_tuning`, `lambda_tuning`, and
 #'   `weight_floor`, respectively. They should not be mixed with the new names.
 #' @return An `ELMisspecification` object.
+#' @inherit infer references
 #' @export
 Misspecification <- function(
     model = NULL,
