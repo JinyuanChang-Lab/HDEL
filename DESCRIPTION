@@ -1,0 +1,41 @@
+Package: HDEL
+Type: Package
+Title: High-Dimensional Empirical Likelihood
+Version: 1.0.0
+Description: Provides tools for estimation and inference in high-dimensional
+    empirical likelihood models defined by user-supplied moment conditions.
+    A common S4 interface supports optimization-based and sampling-based
+    estimation, confidence intervals, misspecification handling, and
+    high-dimensional over-identification tests.
+License: GPL (>= 3)
+Authors@R: c(person("Jinyuan", "Chang", role = "aut",
+    email = "changjinyuan@swufe.edu.cn"),
+    person("Chen", "Lin", role = c("aut", "cre"), email = "lchen@swufe.edu.cn"),
+    person("Cheng Yong", "Tang", role = c("aut"), email = "yongtang@temple.edu"),
+    person("Yuanzheng", "Zhu", role = "aut", email = "zhuyz@swufe.edu.cn"))
+Maintainer: Chen Lin <lchen@swufe.edu.cn>
+Depends: R (>= 3.5.0)
+Imports: ECOSolveR, methods, parallel, Rcpp (>= 1.0.6), tools
+LinkingTo: Rcpp, RcppArmadillo
+Suggests: knitr, processx, rmarkdown, testthat (>= 3.2.0)
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+SystemRequirements: GNU make; HMAMIS coverage density
+        certification requires IEEE binary64 and an extended
+        floating-point type with at least 64 mantissa bits
+RoxygenNote: 7.3.2
+Collate: 'HDEL-package.R' 'generic.R' 'moments.R' 'prior.R' 'control.R'
+        'parallel-execution.R' 'penalty.R' 'misspecification.R'
+        'fit-configuration.R' 'start.R' 'profile-adapter.R'
+        'ELresult.R' 'hmamis-prior.R' 'hmamis-proposal.R'
+        'hmamis-profile.R' 'hmamis-coverage-proposal.R'
+        'hmamis-coverage-numeric.R' 'hmamis-coverage.R'
+        'hmamis-moment-proposal.R' 'hmamis.R' 'sampling.R'
+        'sampling-diagnostics.R' 'sampling-summary.R'
+        'sampling-plots.R' 'diagnostics.R' 'misspecification-plan.R'
+        'unknown-validity.R' 'known-validity.R' 'ELproblem.R'
+        'tuning.R' 'simulate.R' 'inference.R' 'overid.R'
+        'RcppExports.R'
+Encoding: UTF-8
+NeedsCompilation: yes
+Packaged: 2026-12-07 00:00:00 UTC; build

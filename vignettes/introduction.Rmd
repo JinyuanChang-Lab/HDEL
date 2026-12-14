@@ -1,0 +1,119 @@
+---
+title: "Getting Started with HDEL"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with HDEL}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+## Model and criterion
+
+Let $X_1,\ldots,X_n$ be independent observations, and let
+$g(X_i;\theta)$ denote an $r$-vector of estimating functions for a
+$p$-vector $\theta$. The model specifies $E\{g(X_i;\theta_0)\}=0$.
+The doubly penalized empirical likelihood criterion of Chang, Tang and Wu
+(2018) is
+
+$$
+\widehat\theta_{\mathrm{PEL}}=\arg\min_\theta\max_\lambda
+\left[
+\sum_{i=1}^n\log\{1+\lambda^Tg(X_i;\theta)\}
++n\sum_{k=1}^p P_{1,\pi}(|\theta_k|)
+-n\sum_{j=1}^r P_{2,\nu}(|\lambda_j|)
+\right].
+$$
+
+The parameter penalty encourages sparse estimates; the multiplier penalty
+selects estimating equations. In HDEL, `tau` specifies $\pi$ and `tuning`
+specifies $\nu$.
+
+## Specify moments
+
+For a linear instrumental-variable model, the estimating functions are the
+instruments multiplied by the regression residual. The following three
+specifications describe the same model, with 30 observations, two coefficients,
+and 40 estimating equations.
+
+```{r}
+library(HDEL)
+source(system.file("examples", "guide-examples.R", package = "HDEL"))
+d <- hdel_guide_data("iv")
+
+built_in <- Moment(model = "linearIV", x = d)
+
+form <- Moment(
+  g = y ~ 0 + u0 + u1,
+  x = reformulate(colnames(d$V), intercept = FALSE),
+  data = as.data.frame(cbind(y = d$y, d$U, d$V))
+)
+
+callback <- Moment(
+  g = function(theta, x) x$V * (x$y - drop(x$U %*% theta)),
+  x = d
+)
+```
+
+A custom function returns an $n\times r$ matrix, with a row for each
+observation. A list of formulas can describe distinct estimating equations;
+see `?Moment` for the syntax. For a mean vector, use
+`Moment(model = "mean", x = list(X = X))`, with observations in rows.
+
+## Fit and inspect
+
+```{r}
+problem <- ELproblem(
+  built_in, theta0 = c(intercept = 0, slope = 0),
+  method = "PG", tuning = 0.05, tau = 0.02
+)
+fit <- psolve(problem)
+coef(fit)
+fit_status(fit)
+```
+
+HDEL uses a supplied `theta0` directly. If you omit it, supply
+`parameter_dim` or `parameter_names`; automatic start preparation begins
+from zero where supported. To allow automatic preparation from a supplied
+vector, set `start_strategy = "auto"`.
+
+## Joint moments for two equations
+
+Add a second response to the same IV data. The two equations have separate
+intercepts and a shared slope. Each observation now contributes two blocks
+of 40 moments. Combine the blocks by columns, keeping the same observations
+in the same rows.
+
+```{r}
+d_joint <- d
+d_joint$y2 <- -0.20 - 0.35 * d$U[, "u1"] + rnorm(nrow(d$U), sd = 0.30)
+
+joint_g <- function(theta, x) {
+  u <- x$U[, "u1"]
+  e1 <- x$y  - theta[1L] - theta[3L] * u
+  e2 <- x$y2 - theta[2L] - theta[3L] * u
+
+  g1 <- x$V * e1
+  g2 <- x$V * e2
+  colnames(g1) <- paste0("eq1_", colnames(x$V))
+  colnames(g2) <- paste0("eq2_", colnames(x$V))
+  cbind(g1, g2)
+}
+
+joint_model <- Moment(g = joint_g, x = d_joint)
+dim(joint_g(numeric(3), d_joint))  # 30 observations by 80 moments
+```
+
+The parameter order is `intercept1`, `intercept2`, and `slope`. Keep that
+order when supplying parameter names or starting values to `ELproblem()`.
+
+Read the *Estimation and Sampling* guide for numerical diagnostics, tuning
+and invalid moments, and *Confidence Intervals and Over-identification* for
+inference.
+
+**Reference.** Chang, J., Tang, C. Y., and Wu, T. T. (2018). A New Scope of
+Penalized Empirical Likelihood with High-Dimensional Estimating Equations.
+*The Annals of Statistics*, 46(6B), 3185–3216.

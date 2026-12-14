@@ -1,0 +1,177 @@
+---
+title: "Estimation and Sampling"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estimation and Sampling}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+## Penalized estimation
+
+Use `method = "PG"` for proximal-gradient estimation. The inner problem
+profiles out the empirical likelihood multiplier. Supply the tuning values
+when fitting one model; use `tune()` to compare a grid of values by BIC.
+
+```{r}
+library(HDEL)
+source(system.file("examples", "guide-examples.R", package = "HDEL"))
+X <- hdel_guide_data("mean")
+model <- Moment(model = "mean", x = list(X = X))
+problem <- ELproblem(
+  model, parameter_dim = ncol(X), method = "PG",
+  tuning = 0.04, tau = 0.06
+)
+fit <- psolve(problem)
+coef(fit)
+selected_parameters(fit)
+diagnose(fit)
+
+grid <- TuningGrid(
+  tau = c(0.04, 0.06, 0.08),
+  tuning = c(0.03, 0.04, 0.05)
+)
+selection <- tune(problem, grid, eligibility = "certified")
+selected_fit(selection)
+```
+
+For PG, use `tau` for the parameter penalty and `tuning` for the multiplier
+penalty in both a fixed fit and a grid. Supplying the two vectors selects
+a custom grid. The default rule B in `TuningGrid()` applies to models
+configured with `Misspecification()`. Inspect the
+optimization status and numerical checks before using a fit for inference.
+`SolverControl("accurate")` requests a stricter numerical fit.
+
+## Invalid moments
+
+Use `method = "MISSPEC"` when some estimating equations may be invalid.
+Supplying `valid_moments` protects a known-valid subset in a one-stage fit.
+Omitting it uses the two-stage estimator and does not require identifying any
+individual moment as valid in advance. Nonzero estimated adjustments identify
+moments the procedure treats as invalid.
+
+In this example, 200 observations and ten moments are used to estimate a
+scalar mean of 0.25. Only moment 10 has a population offset (0.60).
+
+```{r}
+X <- hdel_guide_data("misspec")
+model <- Moment(g = function(theta, x) x - theta[1], x = X)
+
+known <- ELproblem(
+  model, parameter_names = "mu", method = "MISSPEC",
+  misspecification = Misspecification(
+    valid_moments = 1L, xi_tuning = 0.05, lambda_tuning = 0.08,
+    penalize_theta = FALSE
+  ),
+  control = SolverControl("accurate")
+)
+unknown <- ELproblem(
+  model, theta0 = c(mu = median(colMeans(X))), method = "MISSPEC",
+  misspecification = Misspecification(
+    xi_tuning = 0.05, lambda_tuning = 0.08, penalize_theta = FALSE
+  ),
+  control = SolverControl("accurate")
+)
+fit_known <- psolve(known)
+fit_unknown <- psolve(unknown)
+
+coef(fit_known)
+coef(fit_unknown)
+diagnostics(fit_unknown)$selected_invalid_index
+```
+
+| Validity information | Estimated mean | Moments flagged |
+| --- | ---: | ---: |
+| Moment 1 known valid | 0.226 | 2, 10 |
+| No moment known valid | 0.295 | 10 |
+
+The unadjusted average across all ten columns is 0.309. Both fits flag
+the shifted moment; the known-valid-subset fit also flags moment 2,
+which has no population offset in this example. The numbers vary with
+the simulated data.
+
+## Posterior sampling
+
+### Fixed-dimensional parameters: MH and MAMIS
+
+MH uses Metropolis–Hastings chains. MAMIS uses adaptive importance sampling.
+Both examples below use the same linear IV model: 30 observations, two
+parameters, and 40 estimating equations. The generating intercept and slope
+are 0.30 and -0.35.
+
+```{r}
+d <- hdel_guide_data("iv")
+model <- Moment(model = "linearIV", x = d)
+theta0 <- c(intercept = 0, slope = 0)
+prior <- Prior(mu = theta0, Sigma = diag(2))
+
+mh_problem <- ELproblem(
+  model, parameter_names = names(theta0), method = "MH", tuning = 0.05, prior = prior,
+  control = SolverControl(sampling = list(mh_iterations = 2400L, burn_in = 1200L))
+)
+fit_mh <- mh_chains(mh_problem, chains = 2L)
+rowMeans(do.call(cbind, parameter_draws(fit_mh)))
+sampling_diagnostics(fit_mh)
+
+mamis_problem <- ELproblem(
+  model, parameter_names = names(theta0), method = "MAMIS", tuning = 0.05, prior = prior,
+  control = SolverControl(sampling = list(
+    mamis_iterations = 8L, initial_batch_size = 60L, batch_increment = 20L
+  ))
+)
+fit_mamis <- psolve(mamis_problem)
+coef(fit_mamis)
+sampling_diagnostics(fit_mamis)
+```
+
+| Posterior mean | Intercept | Slope |
+| --- | ---: | ---: |
+| MH, pooled retained draws | 0.338 | -0.405 |
+| MAMIS, importance-weighted draws | 0.340 | -0.410 |
+
+In this example, the largest MH $\widehat R$ was 1.021, suggesting that the
+chains should be run longer before relying on the posterior summaries. MAMIS
+used 1,040 draws, with an effective sample size of about 658 based on the
+importance weights. Sampling summaries can vary between runs.
+
+### Sparse high-dimensional parameters: HMAMIS
+
+HMAMIS uses an RHS prior. Supply `s0` as the prior sparsity setting.
+The default proposal scheme is `"soft"`; use `"hard"` as an alternative.
+PG, MH, MAMIS, and HMAMIS use `[-100, 100]` for each coefficient by
+default. Set `parameter_bound` in `ELproblem()` to change the half-width.
+The RHS prior inherits this box.
+This linear IV example has 30 observations, 50 parameters, and 70 moments.
+The second coefficient is 0.80; all others are zero. The fit uses eight
+batches of 100 draws.
+
+```{r}
+d <- hdel_guide_data("sparse_iv")
+p <- ncol(d$U)
+model <- Moment(model = "linearIV", x = d)
+problem <- ELproblem(
+  model, parameter_dim = p, method = "HMAMIS", tuning = 0.075,
+  prior = Prior(family = "rhs", dim = p, s0 = 2L),
+  control = SolverControl(hmamis = list(
+    batch_sizes = rep(100L, 8L), support_threshold = 0.05
+  ))
+)
+fit <- psolve(problem)
+
+fit_status(fit)
+coef(fit)[2L]                     # Sparse estimate
+coef(fit, type = "ordinary")[2L]  # Ordinary posterior mean
+selected_parameters(fit)
+```
+
+The sparse estimate, ordinary posterior mean, and selected coordinates can
+vary with the posterior draws.
+
+Use `parameter_draws()` and `importance_weights()` for posterior calculations
+without another fit. For HMAMIS, `type = "eq4"` requests the weights for the
+sparse estimate; `type = "ordinary"` requests ordinary posterior weights.
+See `?SolverControl` for sample budgets and parallel controls.

@@ -1,0 +1,112 @@
+---
+title: "Confidence Intervals and Over-identification"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Confidence Intervals and Over-identification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+## Marginal confidence intervals
+
+`infer()` follows the projected re-estimation of Chang, Shi and Zhang
+(2023, Section 5). For a target coordinate $k$, the projection direction
+solves
+
+$$
+a_k^n=\arg\min_{u\in\mathbb R^r}|u|_1
+\quad\text{subject to}\quad
+|\{\nabla_\theta\bar g(\theta^*)\}^Tu-\gamma_k|_\infty\leq\varsigma,
+$$
+
+where $\gamma_k$ is the coordinate vector for target $k$. The projected
+empirical likelihood re-estimates the targets with the nuisance coordinates
+held fixed. The interval uses the refitted center and transformed information
+in a normal approximation; it is not an empirical likelihood ratio inversion.
+`zeta` specifies the projection tolerance $\varsigma$.
+
+In this mean example, there are 50 observations, 100 parameters, and 100
+estimating equations. We request intervals for the first three means.
+
+```{r}
+library(HDEL)
+source(system.file("examples", "guide-examples.R", package = "HDEL"))
+X <- hdel_guide_data("mean")
+model <- Moment(model = "mean", x = list(X = X))
+problem <- ELproblem(
+  model, parameter_dim = ncol(X), method = "PG",
+  tuning = 0.04, tau = 0.06
+)
+fit <- psolve(problem)
+ci <- infer(fit, problem, index = 1:3, zeta = 0.05)
+confint(ci)
+```
+
+| Coordinate | True mean | 95% marginal interval |
+| --- | ---: | :--- |
+| 1 | 0.45 | [0.375, 0.480] |
+| 2 | -0.35 | [-0.424, -0.268] |
+| 3 | 0.30 | [0.206, 0.352] |
+
+The intervals are marginal, not simultaneous, and vary with the simulated
+data. A singular projection or
+information matrix does not produce a regularized interval. `infer()`
+supports a known-valid subset through its augmented moments; it does not
+return structural intervals for the two-stage unknown-validity fit.
+
+## Over-identification test
+
+Following Chang, Chen, Tang and Wu (2021), the test takes the maximum of
+univariate empirical likelihood ratio statistics across the moments in
+$\mathcal J$. By default, `overid_test()` takes the set from the selected
+multiplier support. You can also specify the tested moments with `J`.
+
+This example has 60 observations, 80 mean parameters, and 40 additional
+moments. Both fits start from the first 80 sample means and test moments
+111–120. The second data set adds 0.24 to moment 120, leaving all other
+data unchanged.
+
+```{r}
+X <- hdel_guide_data("overid")
+p <- 80L
+g <- function(theta, x) {
+  j <- seq_along(theta)
+  cbind(sweep(x[, j, drop = FALSE], 2L, theta, "-"), x[, -j, drop = FALSE])
+}
+test_moments <- function(x) {
+  problem <- ELproblem(
+    Moment(g = g, x = x), theta0 = colMeans(x[, seq_len(p)]), method = "PG",
+    tuning = 0.09, tau = 0.70, control = SolverControl("accurate")
+  )
+  fit <- psolve(problem)
+  overid_test(fit, problem, J = 111:120,
+              control = overid_control(simulations = 1000L))
+}
+
+test_null <- test_moments(X)
+X[, 120] <- X[, 120] + 0.24
+test_shift <- test_moments(X)
+print(test_null)
+print(test_shift)
+```
+
+| Moments | Monte Carlo p-value | Decision at 5% |
+| --- | ---: | --- |
+| No offset | 0.222 | Do not reject |
+| Offset in moment 120 | 0.001 | Reject |
+
+The printed result includes the test statistic and decision. For a completed
+test, use `summary()` or `plot()` to inspect the momentwise contributions.
+The p-values vary with the data and the simulated reference distribution.
+
+## References
+
+- Chang, J., Chen, S. X., Tang, C. Y., and Wu, T. T. (2021).
+  High-Dimensional Empirical Likelihood Inference. *Biometrika*, 108(1), 127–147.
+- Chang, J., Shi, Z., and Zhang, J. (2023).
+  Culling the Herd of Moments with Penalized Empirical Likelihood.
+  *Journal of Business & Economic Statistics*, 41(3), 791–805.

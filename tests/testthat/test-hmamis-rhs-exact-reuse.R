@@ -1,0 +1,23 @@
+test_that("RHS direct reuse preserves the certified interval and exact key", {
+  skip_if(!HDEL:::hmamis_rhs_native_available(), "native RHS arithmetic is unavailable")
+  cache <- HDEL:::hmamis_rhs_cache_trial
+  query <- HDEL:::hmamis_rhs_query_trial
+  plain <- cache(.001,capacity=0L)
+  cached <- cache(.001,capacity=0L,direct_capacity=2L)
+  x <- c(.13,-.13,.13+.Machine$double.eps,.2,-.2,.13,0,4.01)
+  a <- query(plain,x)
+  b <- query(cached,x)
+  fields <- c("lower","upper","route","cells_built","cache_rejections","total_cells")
+  expect_identical(a[fields],b[fields])
+  expect_equal(b$exact_entries,2)
+  expect_equal(b$exact_reuses,2)
+  expect_equal(b$direct_integrations,4)
+  expect_equal(a$direct_integrations,6)
+  stricter <- query(cached,x[1:2],cache_budget_fraction=.125)
+  expect_identical(stricter$lower,a$lower[1:2])
+  expect_identical(stricter$upper,a$upper[1:2])
+  separate <- query(cache(.002,capacity=0L,direct_capacity=2L),.13)
+  expect_equal(separate$exact_reuses,0)
+  expect_equal(separate$direct_integrations,1)
+  expect_false(identical(separate$lower,b$lower[1L]))
+})
