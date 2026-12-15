@@ -186,6 +186,7 @@ setClassUnion("ELMisspecificationORNULL", c("ELMisspecification", "NULL"))
 #' @slot misspecification An `ELMisspecification` object for an explicit
 #'   paper-specific misspecification model, or `NULL` for other models and the
 #'   legacy compatibility route.
+#' @usage ELproblem(...)
 #' @param moment A `Moment` object defining the estimating equations.
 #' @param theta0 Optional finite parameter seed. When omitted, a zero vector is
 #'   created from `parameter_dim` or `parameter_names`.
@@ -214,18 +215,16 @@ setClassUnion("ELMisspecificationORNULL", c("ELMisspecification", "NULL"))
 #' @param solveropt Named legacy backend overrides.
 #' @param correct_index Legacy indices of known-valid moments.
 #' @param misspecification Optional `Misspecification()` specification.
-#' @param stage_transition Transition rule for the unknown-validity estimator.
-#'   `NULL` uses the default `"adaptive"` rule. `"strict"` requires
-#'   first-stage certification; `"approximate"` additionally permits the
-#'   package's balanced first-stage stopping criterion.
-#' @param verbose Whether to emit backend progress messages.
 #' @param parameter_bound Positive half-width of the symmetric box for PG,
 #'   MH, MAMIS, and HMAMIS; defaults to 100. A supplied start must be strictly
 #'   inside the box, and the RHS prior uses the same box for HMAMIS. Existing
 #'   explicit RHS or legacy sampling bounds are honored when this argument is
 #'   omitted; conflicting bounds cannot be combined. Use `NULL` explicitly
 #'   to retain the legacy method-specific domain.
-#' @param ... Reserved for extensions. The constructor rejects extra arguments.
+#' @param ... Arguments passed to the `ELproblem` initialization method.
+#'   Supply `moment` and specify the parameters with `theta0`, `parameter_dim`
+#'   or `parameter_names`. Pass `stage_transition` and `verbose` to [psolve()].
+#' @return An `ELproblem` object for [psolve()] or [tune()].
 #' @md
 #' @rdname ELproblem-class
 #' @aliases solve,ELproblem-method
@@ -297,6 +296,8 @@ ELproblem <- setClass(
   )
 )
 
+#' @rdname ELproblem-class
+#' @param .Object An instance supplied automatically by the S4 constructor.
 setMethod("initialize", "ELproblem", function(.Object,
                                               moment,
                                               theta0 = NULL,

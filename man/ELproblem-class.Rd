@@ -9,8 +9,36 @@
 \alias{problem_multiplier_penalty<-}
 \alias{problem_multiplier_penalty,ELproblem-method}
 \alias{problem_multiplier_penalty<-,ELproblem-method}
+\alias{initialize,ELproblem-method}
 \title{Empirical Likelihood Problem}
+\usage{
+ELproblem(...)
+
+\S4method{initialize}{ELproblem}(
+  .Object,
+  moment,
+  theta0 = NULL,
+  parameter_dim = NULL,
+  parameter_names = NULL,
+  start_strategy = NULL,
+  start_control = list(),
+  method = c("PG", "OPTIM", "MH", "MAMIS", "MISSPEC", "HMAMIS"),
+  tuning = 0.1,
+  tau = 0.1,
+  prior = NULL,
+  control = SolverControl(),
+  penalty = Penalty(),
+  multiplier_penalty = Penalty("L1"),
+  solveropt = list(),
+  correct_index = NULL,
+  misspecification = NULL,
+  parameter_bound = NULL,
+  ...
+)
+}
 \arguments{
+\item{.Object}{An instance supplied automatically by the S4 constructor.}
+
 \item{moment}{A \code{Moment} object defining the estimating equations.}
 
 \item{theta0}{Optional finite parameter seed. When omitted, a zero vector is
@@ -55,13 +83,6 @@ maximum of three seconds; this ceiling is not a user option.}
 
 \item{misspecification}{Optional \code{Misspecification()} specification.}
 
-\item{stage_transition}{Transition rule for the unknown-validity estimator.
-\code{NULL} uses the default \code{"adaptive"} rule. \code{"strict"} requires
-first-stage certification; \code{"approximate"} additionally permits the
-package's balanced first-stage stopping criterion.}
-
-\item{verbose}{Whether to emit backend progress messages.}
-
 \item{parameter_bound}{Positive half-width of the symmetric box for PG,
 MH, MAMIS, and HMAMIS; defaults to 100. A supplied start must be strictly
 inside the box, and the RHS prior uses the same box for HMAMIS. Existing
@@ -69,7 +90,12 @@ explicit RHS or legacy sampling bounds are honored when this argument is
 omitted; conflicting bounds cannot be combined. Use \code{NULL} explicitly
 to retain the legacy method-specific domain.}
 
-\item{...}{Reserved for extensions. The constructor rejects extra arguments.}
+\item{...}{Arguments passed to the \code{ELproblem} initialization method.
+Supply \code{moment} and specify the parameters with \code{theta0}, \code{parameter_dim}
+or \code{parameter_names}. Pass \code{stage_transition} and \code{verbose} to \code{\link[=psolve]{psolve()}}.}
+}
+\value{
+An \code{ELproblem} object for \code{\link[=psolve]{psolve()}} or \code{\link[=tune]{tune()}}.
 }
 \description{
 The \code{ELproblem} class combines a \code{Moment} model with an initial
